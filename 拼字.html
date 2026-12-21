@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+
+<!--
+  拼字 · Minechar · 封装字图
+  Copyright (C) 2026 刘俊彦（字镇朴）
+  SPDX-License-Identifier: AGPL-3.0-or-later
+
+  本文件是 拼字（Minechar）的一部分。
+  页面文字按 CC BY-SA 4.0 授权；HTML/CSS/JS 代码按
+  GNU Affero General Public License 第 3 版或以后版本
+  （AGPL-3.0-or-later）授权。
+
+  本程序是自由软件：你可以再分发之和/或依照自由软件基金会发布的
+  GNU Affero 通用公共许可证修改之，无论是版本 3 许可证，还是（按你的决定）
+  任何以后版本。
+
+  发布本程序是希望它能有用，但是并无保障；甚至连可销售和符合某个
+  特定目的都不保证。请参看 GNU Affero 通用公共许可证，了解详情。
+
+  你应该随程序获得一份 GNU Affero 通用公共许可证的复本。如果没有，请看
+  LICENSE.txt 或 <https://www.gnu.org/licenses/>。
+
+  以上为中文声明；正式许可证文本以 LICENSE.txt 中的英文 GNU AGPL 为准。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼字 · Minechar · 封装字图</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #181b24;
+    --panel-2: #202433;
+    --line: #30364a;
+    --text: #e8ecf5;
+    --muted: #9aa4bb;
+    --accent: #6ee7b7;
+    --accent-2: #60a5fa;
+    --danger: #fb7185;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+  }
+  header {
+    padding: 22px 24px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #1b2030, #0f1117);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: .05em;
+  }
+  header h1 span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(360px, 460px) minmax(320px, 1fr);
+    gap: 18px;
+    padding: 18px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 10px 0 4px;
+  }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 10px;
+    font: inherit;
+    outline: none;
+  }
+  textarea:focus, input:focus, select:focus {
+    border-color: var(--accent-2);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    font-family: ui-monospace, Consolas, "Noto Sans Mono CJK SC", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .checkline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .checkline input { width: auto; }
+  button {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 9px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent-2); }
+  button.primary {
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+    border: none;
+    color: #041016;
+    font-weight: 700;
+  }
+  button.danger {
+    border-color: #7f1d3a;
+  }
+  button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .warn { color: var(--warn); }
+  .danger-text { color: var(--danger); }
+  .ok { color: var(--accent); }
+  #estimateBox {
+    background: #11151f;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    font-family: ui-monospace, Consolas, monospace;
+    margin-top: 10px;
+  }
+  .preview-shell {
+    position: sticky;
+    top: 18px;
+  }
+  .canvas-frame {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    background-color: #0b0d13;
+    background-image:
+      linear-gradient(45deg, #222 25%, transparent 25%),
+      linear-gradient(-45deg, #222 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #222 75%),
+      linear-gradient(-45deg, transparent 75%, #222 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    overflow: auto;
+    max-height: 76vh;
+  }
+  #previewCanvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .meta-grid b { color: var(--muted); font-weight: 500; }
+  details.card summary {
+    cursor: pointer;
+    color: var(--accent-2);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  code {
+    background: #11151f;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  @media (max-width: 980px) {
+    .wrap { grid-template-columns: 1fr; }
+    .preview-shell { position: static; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>拼字 <span>Minechar</span> · 封装字图</h1>
+  <p>把文字拼成像素；像素承载数据。第一版：单 HTML、纯前端、PNG 输出。</p>
+</header>
+
+<div class="wrap">
+  <div>
+    <section class="card">
+      <h2>1. 文本</h2>
+      <label for="sourceText">待编码文本</label>
+      <textarea id="sourceText">这是UTF-8转黑体像素点图片
+填充顺序是逐字逐像素从左到右换行</textarea>
+
+      <div class="checkline">
+        <input type="checkbox" id="sameText">
+        <label for="sameText" style="margin:0;color:var(--text);font-size:13px;">相同</label>
+      </div>
+
+      <label for="containerText">容器文字 / 显示文字</label>
+      <textarea id="containerText">这是UTF-8转黑体像素点图片
+填充顺序是逐字逐像素从左到右换行</textarea>
+      <div class="hint">容器文字决定最终图片里的字形；默认与待编码文本独立。</div>
+    </section>
+
+    <section class="card">
+      <h2>2. 编码与数据</h2>
+      <div class="row">
+        <div>
+          <label for="encoding">文本编码</label>
+          <select id="encoding">
+            <option value="utf-8" selected>UTF-8（推荐）</option>
+            <option value="utf-16le">UTF-16LE</option>
+            <option value="utf-16be">UTF-16BE</option>
+          </select>
+        </div>
+        <div>
+          <label for="colorMode">像素颜色模式</label>
+          <select id="colorMode">
+            <option value="hsl8" selected>8 位彩色（HSL 彩虹）</option>
+            <option value="rgb332">8 位彩色（3-3-2）</option>
+            <option value="gray8">8 位灰度</option>
+            <option value="rgb24">24 位 RGB（容量 ×3）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="fillOrder">填充顺序</label>
+          <select id="fillOrder">
+            <option value="char" selected>逐字填充（符合原始描述）</option>
+            <option value="raster">全图光栅（解码最稳）</option>
+          </select>
+        </div>
+        <div>
+          <label for="fillStrategy">数据不足时的填充</label>
+          <select id="fillStrategy">
+            <option value="cycle" selected>循环重复</option>
+            <option value="uniform">均匀铺满</option>
+            <option value="fixed">固定文本填充</option>
+            <option value="random">随机文本填充</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checkline">
+        <input type="checkbox" id="useHeader" checked>
+        <label for="useHeader" style="margin:0;color:var(--text);font-size:13px;">添加 4 字节长度头（便于解码）</label>
+      </div>
+
+      <div id="fixedFillerWrap" style="display:none;">
+        <label for="fillerText">固定填充文本（可放成语及解释）</label>
+        <textarea id="fillerText">守株待兔：比喻不主动努力，而存万一的侥幸心理，希望得到意外的收获。</textarea>
+      </div>
+
+      <div id="randomSeedWrap" style="display:none;">
+        <label for="randomSeed">随机种子</label>
+        <input type="number" id="randomSeed" value="123456" step="1">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 字体与渲染</h2>
+      <label for="fontFamily">字体 family（手填，不做检测）</label>
+      <input type="text" id="fontFamily" value='"SimHei","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif'>
+
+      <div class="row-3">
+        <div>
+          <label for="fontSize">字号 px</label>
+          <input type="number" id="fontSize" value="96" min="8" max="800" step="1">
+        </div>
+        <div>
+          <label for="fontWeight">字重</label>
+          <select id="fontWeight">
+            <option value="400" selected>常规</option>
+            <option value="700">粗体</option>
+          </select>
+        </div>
+        <div>
+          <label for="lineHeight">行高倍数</label>
+          <input type="number" id="lineHeight" value="1.25" min="0.8" max="3" step="0.05">
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="padding">边距 px</label>
+          <input type="number" id="padding" value="12" min="0" max="200" step="1">
+        </div>
+        <div>
+          <label for="threshold">alpha 阈值</label>
+          <input type="number" id="threshold" value="128" min="0" max="255" step="1">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="autoFontBtn">自动放大字号</button>
+        </div>
+      </div>
+      <div class="hint">阈值越低，有效字形像素越多，容量越大，字更粗；反之更细。</div>
+    </section>
+
+    <section class="card">
+      <h2>4. 生成与导出</h2>
+      <div class="buttons">
+        <button id="estimateBtn">估计容量</button>
+        <button class="primary" id="generateBtn">生成封装字图</button>
+      </div>
+      <div class="buttons">
+        <button id="downloadDataBtn">下载数据 PNG（透明底）</button>
+        <button id="downloadCompositeBtn">下载观赏 PNG（白底）</button>
+      </div>
+      <div id="status" class="hint"></div>
+    </section>
+
+    <details class="card">
+      <summary>5. 解码（实验，仅支持全图光栅）</summary>
+      <label for="decodeFile">上传 PNG</label>
+      <input type="file" id="decodeFile" accept="image/png,image/*">
+      <div class="row">
+        <div>
+          <label for="decodeColorMode">颜色模式</label>
+          <select id="decodeColorMode">
+            <option value="hsl8" selected>8 位彩色（HSL 彩虹）</option>
+            <option value="rgb332">8 位彩色（3-3-2）</option>
+            <option value="gray8">8 位灰度</option>
+            <option value="rgb24">24 位 RGB</option>
+          </select>
+        </div>
+        <div>
+          <label for="decodeEncoding">文本编码</label>
+          <select id="decodeEncoding">
+            <option value="utf-8" selected>UTF-8</option>
+            <option value="utf-16le">UTF-16LE</option>
+            <option value="utf-16be">UTF-16BE</option>
+          </select>
+        </div>
+      </div>
+      <div class="checkline">
+        <input type="checkbox" id="decodeHeader" checked>
+        <label for="decodeHeader" style="margin:0;color:var(--text);font-size:13px;">图片含 4 字节长度头</label>
+      </div>
+      <div class="buttons">
+        <button id="decodeBtn">解码</button>
+      </div>
+      <div id="decodeStatus" class="hint"></div>
+      <label for="decodeOutput">解码结果</label>
+      <textarea id="decodeOutput" readonly></textarea>
+      <div class="hint">逐字填充、均匀铺满等组合暂不支持自动解码，第一版先保证数据原图可被全图光栅方式读出。</div>
+    </details>
+  </div>
+
+  <div class="preview-shell">
+    <section class="card">
+      <h2>预览</h2>
+      <div class="canvas-frame">
+        <canvas id="previewCanvas" width="800" height="450"></canvas>
+      </div>
+      <div class="meta-grid">
+        <b>容器像素 P</b><span id="metaPixels">—</span>
+        <b>容量</b><span id="metaCapacity">—</span>
+        <b>数据字节</b><span id="metaPayload">—</span>
+        <b>状态</b><span id="metaState">—</span>
+      </div>
+    </section>
+    <section class="card">
+      <h2>容量估算</h2>
+      <div id="estimateBox">等待估算…</div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  const previewCanvas = $('previewCanvas');
+  const previewCtx = previewCanvas.getContext('2d');
+
+  let lastRenderedCanvas = null;
+  let currentMask = null;
+  let estimateTimer = 0;
+
+  // ---------- 基础文本编码 ----------
+
+  function encodeText(text, encoding) {
+    if (encoding === 'utf-8') {
+      return new TextEncoder().encode(text);
+    }
+    if (encoding === 'utf-16le' || encoding === 'utf-16be') {
+      const out = [];
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (encoding === 'utf-16le') {
+          out.push(code & 0xff, (code >> 8) & 0xff);
+        } else {
+          out.push((code >> 8) & 0xff, code & 0xff);
+        }
+      }
+      return new Uint8Array(out);
+    }
+    return new TextEncoder().encode(text);
+  }
+
+  function decodeBytes(bytes, encoding) {
+    try {
+      return new TextDecoder(encoding, { fatal: false }).decode(bytes);
+    } catch (e) {
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    }
+  }
+
+  // ---------- 颜色表 ----------
+
+  const COLOR_MODES = {
+    gray8:  { bpp: 1, label: '8位灰度' },
+    rgb332: { bpp: 1, label: '8位彩色(3-3-2)' },
+    hsl8:   { bpp: 1, label: '8位彩色(HSL)' },
+    rgb24:  { bpp: 3, label: '24位RGB' }
+  };
+
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; b = 0; }
+    else if (h < 120) { r = x; g = c; b = 0; }
+    else if (h < 180) { r = 0; g = c; b = x; }
+    else if (h < 240) { r = 0; g = x; b = c; }
+    else if (h < 300) { r = x; g = 0; b = c; }
+    else { r = c; g = 0; b = x; }
+    return [
+      Math.round((r + m) * 255),
+      Math.round((g + m) * 255),
+      Math.round((b + m) * 255)
+    ];
+  }
+
+  const COLOR_TABLES = (() => {
+    const gray8 = [];
+    const rgb332 = [];
+    const hsl8 = [];
+
+    for (let b = 0; b < 256; b++) {
+      gray8.push([b, b, b]);
+
+      const r3 = b >> 5;
+      const g3 = (b >> 2) & 7;
+      const b2 = b & 3;
+      rgb332.push([
+        Math.round(r3 * 255 / 7),
+        Math.round(g3 * 255 / 7),
+        Math.round(b2 * 255 / 3)
+      ]);
+
+      hsl8.push(hslToRgb(b / 256 * 360, 0.75, 0.55));
+    }
+
+    function makeInv(table) {
+      const map = new Map();
+      for (let i = 0; i < table.length; i++) {
+        map.set(table[i].join(','), i);
+      }
+      return map;
+    }
+
+    return {
+      gray8:  { table: gray8,  inv: makeInv(gray8) },
+      rgb332: { table: rgb332, inv: makeInv(rgb332) },
+      hsl8:   { table: hsl8,   inv: makeInv(hsl8) }
+    };
+  })();
+
+  function colorForBytes(mode, bytes) {
+    if (mode === 'rgb24') {
+      return [bytes[0], bytes[1], bytes[2]];
+    }
+    return COLOR_TABLES[mode].table[bytes[0]];
+  }
+
+  function nearestPaletteIndex(table, r, g, b) {
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < table.length; i++) {
+      const dr = table[i][0] - r;
+      const dg = table[i][1] - g;
+      const db = table[i][2] - b;
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function byteFromColor(mode, r, g, b) {
+    if (mode === 'gray8') {
+      return r;
+    }
+    if (mode === 'rgb332') {
+      const r3 = Math.round(r * 7 / 255);
+      const g3 = Math.round(g * 7 / 255);
+      const b2 = Math.round(b * 3 / 255);
+      return ((r3 << 5) | (g3 << 2) | b2) & 0xff;
+    }
+    if (mode === 'hsl8') {
+      const key = r + ',' + g + ',' + b;
+      const inv = COLOR_TABLES.hsl8.inv;
+      if (inv.has(key)) return inv.get(key);
+      return nearestPaletteIndex(COLOR_TABLES.hsl8.table, r, g, b);
+    }
+    return 0;
+  }
+
+  // ---------- 缓存与工具 ----------
+
+  function readUint32BE(bytes, offset) {
+    return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0;
+  }
+
+  function writeUint32BE(bytes, offset, value) {
+    bytes[offset] = (value >>> 24) & 0xff;
+    bytes[offset + 1] = (value >>> 16) & 0xff;
+    bytes[offset + 2] = (value >>> 8) & 0xff;
+    bytes[offset + 3] = value & 0xff;
+  }
+
+  function getFontString(size) {
+    const family = $('fontFamily').value.trim() || 'sans-serif';
+    const weight = $('fontWeight').value || '400';
+    return weight + ' ' + size + 'px ' + family;
+  }
+
+  function getContainerLines() {
+    return $('containerText').value.replace(/\r\n?/g, '\n').split('\n');
+  }
+
+  function getBpp() {
+    return COLOR_MODES[$('colorMode').value].bpp;
+  }
+
+  function getHeaderLen() {
+    return $('useHeader').checked ? 4 : 0;
+  }
+
+  function getPayload() {
+    return encodeText($('sourceText').value, $('encoding').value);
+  }
+
+  function makeSeedRandom(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) & 0xff;
+    };
+  }
+
+  // ---------- 字形掩膜 ----------
+
+  function renderMask(fontSize) {
+    const lines = getContainerLines();
+    const padding = Math.max(0, parseInt($('padding').value, 10) || 0);
+    const lineHeight = Math.max(0.8, parseFloat($('lineHeight').value) || 1.25);
+    const threshold = Math.max(0, Math.min(255, parseInt($('threshold').value, 10) || 128));
+    const lineStep = fontSize * lineHeight;
+
+    const measureCanvas = document.createElement('canvas');
+    const measureCtx = measureCanvas.getContext('2d');
+    measureCtx.font = getFontString(fontSize);
+
+    let maxLineWidth = 0;
+    for (const line of lines) {
+      maxLineWidth = Math.max(maxLineWidth, measureCtx.measureText(line).width);
+    }
+
+    const width = Math.max(1, Math.ceil(maxLineWidth + padding * 2));
+    const height = Math.max(1, Math.ceil(lines.length * lineStep + padding * 2));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = getFontString(fontSize);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#000';
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], padding, padding + i * lineStep);
+    }
+
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+
+    const maskIndices = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const pi = y * width + x;
+        if (data[pi * 4 + 3] > threshold) {
+          maskIndices.push(pi);
+        }
+      }
+    }
+
+    // 为逐字填充建立“像素 -> 字符序号”的近似映射。
+    const charRangesByLine = [];
+    let charCount = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const chars = Array.from(lines[li]);
+      let x = padding;
+      const ranges = [];
+      for (const ch of chars) {
+        const w = Math.max(1, measureCtx.measureText(ch).width);
+        ranges.push({ id: charCount++, ch: ch, start: x, end: x + w });
+        x += w;
+      }
+      charRangesByLine.push(ranges);
+    }
+
+    function charIdForPixel(px, py) {
+      let li = Math.floor((py - padding) / Math.max(1, lineStep));
+      if (li < 0) li = 0;
+      if (li >= charRangesByLine.length) li = charRangesByLine.length - 1;
+      const ranges = charRangesByLine[li] || [];
+      if (!ranges.length) return -1;
+
+      let lo = 0, hi = ranges.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const r = ranges[mid];
+        if (px < r.start) {
+          hi = mid - 1;
+        } else if (px >= r.end) {
+          lo = mid + 1;
+        } else {
+          return r.id;
+        }
+      }
+
+      let best = ranges[0].id;
+      let bestDist = Infinity;
+      for (const r of ranges) {
+        let d = 0;
+        if (px < r.start) d = r.start - px;
+        else if (px > r.end) d = px - r.end;
+        if (d < bestDist) {
+          bestDist = d;
+          best = r.id;
+        }
+      }
+      return best;
+    }
+
+    const pixelIndicesByChar = Array.from({ length: charCount }, () => []);
+    for (const pi of maskIndices) {
+      const y = Math.floor(pi / width);
+      const x = pi % width;
+      const cid = charIdForPixel(x, y);
+      if (cid >= 0 && cid < pixelIndicesByChar.length) {
+        pixelIndicesByChar[cid].push(pi);
+      }
+    }
+
+    return {
+      width,
+      height,
+      lines,
+      padding,
+      lineStep,
+      threshold,
+      canvas,
+      imageData,
+      maskIndices,
+      charRangesByLine,
+      pixelIndicesByChar,
+      charCount,
+      pixelCount: maskIndices.length
+    };
+  }
+
+  function orderedPixelIndices(mask, order) {
+    if (order === 'raster') {
+      return mask.maskIndices;
+    }
+    const out = [];
+    for (const arr of mask.pixelIndicesByChar) {
+      for (const pi of arr) out.push(pi);
+    }
+    return out;
+  }
+
+  // ---------- 逻辑字节流 ----------
+
+  function buildLogicalBytes(mask, payload, bpp, headerLen, strategy) {
+    const streamLength = mask.pixelCount * bpp;
+    const bytes = new Uint8Array(streamLength);
+    if (streamLength <= 0) return bytes;
+
+    if (headerLen > 0 && streamLength >= 4) {
+      writeUint32BE(bytes, 0, payload.length);
+    }
+
+    const start = headerLen;
+    const avail = streamLength - start;
+    if (avail <= 0) return bytes;
+
+    let fixedBytes = null;
+    if (strategy === 'fixed') {
+      const fillerText = $('fillerText').value || ' ';
+      fixedBytes = encodeText(fillerText, $('encoding').value);
+      if (!fixedBytes.length) fixedBytes = new Uint8Array([32]);
+    }
+
+    let randomByte = null;
+    if (strategy === 'random') {
+      randomByte = makeSeedRandom(parseInt($('randomSeed').value, 10) || 123456);
+    }
+
+    const payloadLen = payload.length;
+
+    for (let j = 0; j < avail; j++) {
+      let b = 0;
+      if (payloadLen > 0 && (strategy === 'cycle' || strategy === 'uniform')) {
+        if (strategy === 'cycle') {
+          b = payload[j % payloadLen];
+        } else {
+          const idx = Math.min(payloadLen - 1, Math.floor(j * payloadLen / avail));
+          b = payload[idx];
+        }
+      } else if (strategy === 'fixed') {
+        if (j < payloadLen) {
+          b = payload[j];
+        } else {
+          b = fixedBytes[(j - payloadLen) % fixedBytes.length];
+        }
+      } else if (strategy === 'random') {
+        if (j < payloadLen) {
+          b = payload[j];
+        } else {
+          b = randomByte();
+        }
+      } else {
+        b = payloadLen ? payload[j % payloadLen] : 0;
+      }
+      bytes[start + j] = b;
+    }
+
+    return bytes;
+  }
+
+  // ---------- 生成 ----------
+
+  function ensureCapacity(mask, payload, bpp, headerLen) {
+    const streamLength = mask.pixelCount * bpp;
+    const need = headerLen + payload.length;
+    return {
+      streamLength,
+      need,
+      available: streamLength - headerLen,
+      ok: payload.length <= streamLength - headerLen
+    };
+  }
+
+  function updateMeta(mask, payload, bpp, headerLen) {
+    const cap = mask.pixelCount * bpp;
+    const need = headerLen + payload.length;
+    const avail = cap - headerLen;
+    $('metaPixels').textContent = mask.pixelCount.toLocaleString();
+    $('metaCapacity').textContent = cap.toLocaleString() + ' 字节 (' + COLOR_MODES[$('colorMode').value].label + ')';
+    $('metaPayload').textContent = payload.length.toLocaleString() + ' 字节';
+
+    const box = $('estimateBox');
+    const charCount = Array.from($('containerText').value.replace(/\n/g, '')).length;
+    const avgPixels = charCount > 0 ? mask.pixelCount / charCount : mask.pixelCount;
+    const lines = [];
+    lines.push('容器字形像素 P：' + mask.pixelCount.toLocaleString());
+    lines.push('像素模式：' + COLOR_MODES[$('colorMode').value].label + '（' + bpp + ' 字节/像素）');
+    lines.push('原始容量：' + cap.toLocaleString() + ' 字节');
+    lines.push('长度头：' + headerLen + ' 字节');
+    lines.push('可用于数据：' + Math.max(0, avail).toLocaleString() + ' 字节');
+    lines.push('待编码文本：' + payload.length.toLocaleString() + ' 字节');
+    lines.push('');
+
+    if (need <= cap) {
+      lines.push('状态：容量足够。');
+      $('metaState').textContent = '容量足够';
+      $('metaState').className = 'ok';
+      if ($('encoding').value === 'utf-8') {
+        lines.push('估算容量：约 ' + Math.floor(avail / 3).toLocaleString() + ' 个汉字 / ' +
+          avail.toLocaleString() + ' 个 ASCII / ' +
+          Math.floor(avail / 4).toLocaleString() + ' 个 emoji');
+      } else {
+        lines.push('当前编码下，最多可容纳约 ' + avail.toLocaleString() + ' 字节的数据。');
+      }
+    } else {
+      const shortage = need - cap;
+      lines.push('状态：容量不足，还差 ' + shortage.toLocaleString() + ' 字节。');
+      lines.push('≈ ' + Math.ceil(shortage / 3).toLocaleString() + ' 个汉字（UTF-8 粗估）');
+      lines.push('≈ ' + shortage.toLocaleString() + ' 个 ASCII 字符');
+      lines.push('≈ ' + Math.ceil(shortage / 4).toLocaleString() + ' 个 emoji（粗估）');
+      if (avgPixels > 0) {
+        const needPixels = Math.ceil(shortage / bpp);
+        const needChars = Math.ceil(needPixels / avgPixels);
+        lines.push('按当前容器文字平均像素数，约需再增加 ' + needChars.toLocaleString() + ' 个容器文字。');
+      }
+      lines.push('可尝试：自动放大字号 / 切换到 24 位 RGB / 增加容器文字。');
+      $('metaState').textContent = '容量不足';
+      $('metaState').className = 'danger-text';
+    }
+
+    box.textContent = lines.join('\n');
+  }
+
+  function scheduleEstimate() {
+    if (estimateTimer) clearTimeout(estimateTimer);
+    estimateTimer = setTimeout(() => {
+      try {
+        estimateNow();
+      } catch (e) {
+        console.warn(e);
+      }
+    }, 260);
+  }
+
+  function estimateNow() {
+    const fontSize = Math.max(8, parseInt($('fontSize').value, 10) || 96);
+    const mask = renderMask(fontSize);
+    currentMask = mask;
+    const payload = getPayload();
+    const bpp = getBpp();
+    const headerLen = getHeaderLen();
+    updateMeta(mask, payload, bpp, headerLen);
+
+    // 预览原始掩膜轮廓：生成时才上色；这里显示淡淡轮廓。
+    previewCanvas.width = mask.width;
+    previewCanvas.height = mask.height;
+    previewCtx.clearRect(0, 0, mask.width, mask.height);
+    previewCtx.putImageData(mask.imageData, 0, 0);
+    previewCtx.globalCompositeOperation = 'source-in';
+    previewCtx.fillStyle = 'rgba(110,231,183,0.35)';
+    previewCtx.fillRect(0, 0, mask.width, mask.height);
+    previewCtx.globalCompositeOperation = 'source-over';
+  }
+
+  function generateNow() {
+    const fontSize = Math.max(8, parseInt($('fontSize').value, 10) || 96);
+    const mask = renderMask(fontSize);
+    currentMask = mask;
+
+    const payload = getPayload();
+    const bpp = getBpp();
+    const headerLen = getHeaderLen();
+    const capInfo = ensureCapacity(mask, payload, bpp, headerLen);
+    updateMeta(mask, payload, bpp, headerLen);
+
+    if (!capInfo.ok) {
+      $('status').innerHTML = '<span class="danger-text">容量不足，未生成。请提高字号、增加容器文字，或改用 24 位 RGB。</span>';
+      return;
+    }
+
+    const strategy = $('fillStrategy').value;
+    const logical = buildLogicalBytes(mask, payload, bpp, headerLen, strategy);
+    const ordered = orderedPixelIndices(mask, $('fillOrder').value);
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = mask.width;
+    outCanvas.height = mask.height;
+    const outCtx = outCanvas.getContext('2d');
+    const outImage = outCtx.createImageData(mask.width, mask.height);
+    const out = outImage.data;
+
+    // 背景默认透明：RGBA 全 0。
+    for (let orderPos = 0; orderPos < ordered.length; orderPos++) {
+      const pi = ordered[orderPos];
+      const off = orderPos * bpp;
+      const color = colorForBytes($('colorMode').value, logical.subarray(off, off + bpp));
+      const o = pi * 4;
+      out[o] = color[0];
+      out[o + 1] = color[1];
+      out[o + 2] = color[2];
+      out[o + 3] = 255;
+    }
+
+    outCtx.putImageData(outImage, 0, 0);
+    lastRenderedCanvas = outCanvas;
+    showPreview(outCanvas);
+
+    const capText = (mask.pixelCount * bpp).toLocaleString();
+    $('status').innerHTML = '<span class="ok">已生成。</span> 容器像素 ' +
+      mask.pixelCount.toLocaleString() + '，容量 ' + capText + ' 字节。' +
+      ($('fillOrder').value === 'char' ? ' 当前为逐字填充；若需自动解码请改用全图光栅。' : '');
+
+    $('downloadDataBtn').disabled = false;
+    $('downloadCompositeBtn').disabled = false;
+  }
+
+  function showPreview(srcCanvas) {
+    previewCanvas.width = srcCanvas.width;
+    previewCanvas.height = srcCanvas.height;
+    previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    previewCtx.drawImage(srcCanvas, 0, 0);
+  }
+
+  // ---------- 自动放大 ----------
+
+  function autoEnlarge() {
+    const payload = getPayload();
+    const bpp = getBpp();
+    const headerLen = getHeaderLen();
+    const neededBytes = headerLen + payload.length;
+    if (neededBytes <= 0) return;
+
+    let size = Math.max(8, parseInt($('fontSize').value, 10) || 96);
+    let best = null;
+    for (let i = 0; i < 8; i++) {
+      const mask = renderMask(size);
+      const cap = mask.pixelCount * bpp;
+      if (cap >= neededBytes) {
+        best = { size: size, mask: mask };
+        break;
+      }
+      const neededPixels = Math.ceil(neededBytes / bpp);
+      if (mask.pixelCount <= 0) {
+        size = Math.min(800, size * 2 + 8);
+      } else {
+        const factor = Math.sqrt(neededPixels / mask.pixelCount);
+        size = Math.min(800, Math.ceil(size * Math.max(1.12, factor * 1.06)) + 1);
+      }
+      if (size >= 800) break;
+    }
+
+    if (!best) {
+      const mask = renderMask(size);
+      if (mask.pixelCount * bpp >= neededBytes) {
+        best = { size: size, mask: mask };
+      }
+    }
+
+    if (!best) {
+      $('status').innerHTML = '<span class="danger-text">自动放大失败：数据太多或画布过大，请减少容器文字以外的方式或切换 24 位 RGB。</span>';
+      return;
+    }
+
+    $('fontSize').value = best.size;
+    currentMask = best.mask;
+    $('status').innerHTML = '<span class="ok">已自动放大到 ' + best.size + 'px。</span>';
+    estimateNow();
+  }
+
+  // ---------- 下载 ----------
+
+  function downloadCanvas(canvas, filename) {
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+    }, 'image/png');
+  }
+
+  function downloadData() {
+    if (!lastRenderedCanvas) {
+      $('status').innerHTML = '<span class="warn">请先生成图片。</span>';
+      return;
+    }
+    downloadCanvas(lastRenderedCanvas, '封装字图-数据.png');
+  }
+
+  function downloadComposite() {
+    if (!lastRenderedCanvas) {
+      $('status').innerHTML = '<span class="warn">请先生成图片。</span>';
+      return;
+    }
+    const c = document.createElement('canvas');
+    c.width = lastRenderedCanvas.width;
+    c.height = lastRenderedCanvas.height;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(lastRenderedCanvas, 0, 0);
+    downloadCanvas(c, '封装字图-白底.png');
+  }
+
+  // ---------- 解码实验 ----------
+
+  async function decodeImageFile() {
+    const file = $('decodeFile').files && $('decodeFile').files[0];
+    if (!file) {
+      $('decodeStatus').textContent = '请先选择一个 PNG 文件。';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    }).catch(() => {
+      URL.revokeObjectURL(url);
+      throw new Error('图片读取失败');
+    });
+
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const mode = $('decodeColorMode').value;
+    const bytes = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const off = (y * w + x) * 4;
+        if (data[off + 3] <= 0) continue;
+        const r = data[off];
+        const g = data[off + 1];
+        const b = data[off + 2];
+        if (mode === 'rgb24') {
+          bytes.push(r, g, b);
+        } else {
+          bytes.push(byteFromColor(mode, r, g, b));
+        }
+      }
+    }
+
+    let payload = bytes;
+    if ($('decodeHeader').checked) {
+      if (bytes.length < 4) {
+        $('decodeStatus').textContent = '字节数不足，无法读取长度头。';
+        return;
+      }
+      const len = readUint32BE(bytes, 0);
+      payload = bytes.slice(4, 4 + len);
+    }
+
+    const result = decodeBytes(new Uint8Array(payload), $('decodeEncoding').value);
+    $('decodeOutput').value = result;
+    $('decodeStatus').innerHTML = '<span class="ok">解码完成。</span> 读取字节数 ' + payload.length.toLocaleString();
+  }
+
+  // ---------- 事件绑定 ----------
+
+  function syncSameText() {
+    if ($('sameText').checked) {
+      $('containerText').value = $('sourceText').value;
+      $('containerText').disabled = true;
+    } else {
+      $('containerText').disabled = false;
+    }
+    scheduleEstimate();
+  }
+
+  function bind() {
+    $('sameText').addEventListener('change', syncSameText);
+    $('sourceText').addEventListener('input', () => {
+      if ($('sameText').checked) $('containerText').value = $('sourceText').value;
+      scheduleEstimate();
+    });
+    $('containerText').addEventListener('input', scheduleEstimate);
+    ['encoding', 'colorMode', 'fillOrder', 'fillStrategy', 'useHeader',
+     'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'padding', 'threshold',
+     'fillerText', 'randomSeed'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', scheduleEstimate);
+      el.addEventListener('change', scheduleEstimate);
+    });
+
+    function syncStrategyFields() {
+      const v = $('fillStrategy').value;
+      $('fixedFillerWrap').style.display = v === 'fixed' ? 'block' : 'none';
+      $('randomSeedWrap').style.display = v === 'random' ? 'block' : 'none';
+      scheduleEstimate();
+    }
+    $('fillStrategy').addEventListener('change', syncStrategyFields);
+    syncStrategyFields();
+
+    $('estimateBtn').addEventListener('click', estimateNow);
+    $('generateBtn').addEventListener('click', generateNow);
+    $('autoFontBtn').addEventListener('click', autoEnlarge);
+    $('downloadDataBtn').disabled = true;
+    $('downloadCompositeBtn').disabled = true;
+    $('downloadDataBtn').addEventListener('click', downloadData);
+    $('downloadCompositeBtn').addEventListener('click', downloadComposite);
+    $('decodeBtn').addEventListener('click', () => {
+      decodeImageFile().catch((e) => {
+        $('decodeStatus').textContent = '解码失败：' + e.message;
+      });
+    });
+
+    syncSameText();
+    scheduleEstimate();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+})();
+</script>
+<footer style="padding:14px 18px 26px;text-align:center;color:#9aa4bb;font-size:12px;">
+  拼字 · Minechar · 封装字图 · 源代码：<a href="https://gitee.com/ljyzp/text-to-pixels" style="color:#60a5fa;">Gitee</a> · AGPL-3.0-or-later
+</footer>
+</body>
+</html>

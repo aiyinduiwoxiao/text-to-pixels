@@ -1,0 +1,15 @@
+# 本地临时文件
+*.log
+*.tmp
+*.bak
+*~
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 依赖与构建产物（当前项目无构建步骤，预留给未来）
+node_modules/
+dist/
