@@ -300,3 +300,5 @@ AGENTS.md      仓库内给编码代理的说明
 
 Copyright (C) 2026 刘俊彦（字镇朴）  
 本仓库的 HTML/CSS/JS 代码按 AGPL-3.0-or-later 授权；文字与文档按 CC BY-SA 4.0 授权。详见 [LICENSE.txt](LICENSE.txt)。
+
+<a href="https://github.com/deepseek-ai/deepseek-harness"><img src="assets/dsh-badge.png" alt="powered by dsh" width="121" height="20"></a>
