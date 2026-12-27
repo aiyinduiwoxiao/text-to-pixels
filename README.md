@@ -10,7 +10,7 @@
 - 中文名：**拼字**（参考“拼豆”）
 - 英文名：**Minechar**
 - 最终成品：**封装字图**
-- 源码仓库：<https://gitee.com/ljyzp/text-to-pixels>
+- 源码仓库：<https://gitee.com/ljyzp/text-to-pixels> · <https://github.com/aiyinduiwoxiao/text-to-pixels>
 
 ## 快速开始
 
